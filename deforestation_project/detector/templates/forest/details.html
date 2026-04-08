@@ -1,0 +1,328 @@
+{% extends 'navbar/nav.html' %}
+{% load static %}
+{% block content %}
+
+<style>
+    body {
+        background-color: #0d1117;
+        color: #c9d1d9;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .report-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 2rem;
+        background: #161b22;
+        border-radius: 16px;
+        border: 1px solid #30363d;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+    .report-header {
+        background: linear-gradient(135deg, #238636 0%, #2ea043 100%);
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        border-left: 6px solid #3fb950;
+    }
+    .report-header h2 {
+        color: white;
+        margin: 0;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .section-title {
+        color: #58a6ff;
+        border-bottom: 2px solid #30363d;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .image-card {
+        background: #0d1117;
+        border-radius: 12px;
+        padding: 1.5rem;
+        border: 1px solid #30363d;
+        height: 100%;
+        transition: transform 0.3s ease;
+    }
+    .image-card:hover {
+        transform: translateY(-5px);
+        border-color: #238636;
+    }
+    .image-card img {
+        border-radius: 8px;
+        width: 100%;
+        height: 250px;
+        object-fit: cover;
+        border: 2px solid #30363d;
+    }
+    .image-label {
+        color: #8b949e;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 10px;
+    }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    .stat-card {
+        background: linear-gradient(145deg, #161b22, #0d1117);
+        padding: 1.5rem;
+        border-radius: 12px;
+        border: 1px solid #30363d;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+    .stat-card:hover {
+        border-color: #238636;
+        transform: translateY(-3px);
+    }
+    .stat-value {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: #3fb950;
+        margin: 10px 0;
+    }
+    .stat-label {
+        color: #8b949e;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    .disaster-card {
+        background: linear-gradient(145deg, #1a1f29, #161b22);
+        border-radius: 12px;
+        border-left: 4px solid;
+        margin-bottom: 1rem;
+        transition: all 0.3s ease;
+    }
+    .disaster-card:hover {
+        transform: translateX(5px);
+    }
+    .disaster-card.high {
+        border-left-color: #f85149;
+    }
+    .disaster-card.medium {
+        border-left-color: #f0883e;
+    }
+    .disaster-card.low {
+        border-left-color: #3fb950;
+    }
+    .disaster-header {
+        padding: 1rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #30363d;
+    }
+    .disaster-body {
+        padding: 1.5rem;
+        color: #c9d1d9;
+        line-height: 1.6;
+    }
+    .risk-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    .risk-high {
+        background: rgba(248, 81, 73, 0.15);
+        color: #f85149;
+    }
+    .risk-medium {
+        background: rgba(240, 136, 62, 0.15);
+        color: #f0883e;
+    }
+    .risk-low {
+        background: rgba(63, 185, 80, 0.15);
+        color: #3fb950;
+    }
+    .explanation-box {
+        background: #0d1117;
+        padding: 1.5rem;
+        border-radius: 12px;
+        border: 1px solid #30363d;
+        line-height: 1.7;
+        margin-bottom: 2rem;
+        font-size: 15px;
+    }
+    .back-btn {
+        background: linear-gradient(135deg, #238636 0%, #2ea043 100%);
+        color: white;
+        border: none;
+        padding: 12px 28px;
+        border-radius: 8px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+    .back-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(35, 134, 54, 0.3);
+        color: white;
+    }
+    .icon {
+        font-size: 1.2rem;
+    }
+</style>
+
+<div class="report-container">
+    <!-- Header -->
+    <div class="report-header">
+        <h2>
+            <i class="icon mdi mdi-tree"></i>
+            Deforestation Analysis Report
+        </h2>
+        <p style="color: rgba(255,255,255,0.9); margin-top: 10px; margin-bottom: 0;">
+            Report ID: #{{ report.id }} • Created: {{ report.created_at|date:"F d, Y H:i" }}
+            {% if report.fk_user %}• Reported by: {{ report.fk_user.username }}• Location: {{ report.location }}{% endif %}
+        </p>
+    </div>
+
+    <!-- Images Section -->
+    <h3 class="section-title">
+        <i class="icon mdi mdi-image-multiple"></i>
+        Visual Comparison
+    </h3>
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="image-card">
+                <div class="image-label">
+                    <i class="mdi mdi-check-circle-outline" style="color: #3fb950;"></i>
+                    BEFORE DEFORESTATION
+                </div>
+                <img src="{{ report.before_image.url }}" alt="Before deforestation" 
+                     class="img-fluid" loading="lazy">
+                <div style="text-align: center; margin-top: 10px; color: #8b949e;">
+                    <small>Original forest cover</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="image-card">
+                <div class="image-label">
+                    <i class="mdi mdi-alert-circle-outline" style="color: #f0883e;"></i>
+                    AFTER DEFORESTATION
+                </div>
+                <img src="{{ report.after_image.url }}" alt="After deforestation" 
+                     class="img-fluid" loading="lazy">
+                <div style="text-align: center; margin-top: 10px; color: #8b949e;">
+                    <small>Current state after deforestation</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Section -->
+    <h3 class="section-title mt-5">
+        <i class="icon mdi mdi-chart-bar"></i>
+        Impact Analysis
+    </h3>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">FOREST LOSS PERCENTAGE</div>
+            <div class="stat-value">{{ report.loss_percentage }}%</div>
+            <div style="color: #8b949e; font-size: 14px;">
+                {{ report.lost_pixels|floatformat:0 }} of {{ report.total_pixels|floatformat:0 }} pixels
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-label">AREA LOST</div>
+            <div class="stat-value">{{ report.area_lost|floatformat:0 }}</div>
+            <div class="stat-label">Square Meters</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-label">CARBON EMISSIONS</div>
+            <div class="stat-value">{{ report.carbon_loss|floatformat:0 }}</div>
+            <div class="stat-label">kg CO₂ Equivalent</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-label">RISK FACTORS</div>
+            <div class="stat-value">{{ report.disasters|length }}</div>
+            <div class="stat-label">Disasters Identified</div>
+        </div>
+    </div>
+
+    <!-- Explanation Section -->
+    <h3 class="section-title">
+        <i class="icon mdi mdi-text-box-outline"></i>
+        Analysis Summary
+    </h3>
+    <div class="explanation-box">
+        {{ report.explanation|linebreaks }}
+    </div>
+
+    <!-- Disaster Risks Section -->
+    <h3 class="section-title">
+        <i class="icon mdi mdi-alert"></i>
+        Identified Environmental Risks
+        <span class="badge bg-dark" style="margin-left: 10px;">
+            {{ report.disasters|length }} risks detected
+        </span>
+    </h3>
+    
+    {% if report.disasters %}
+        {% for disaster in report.disasters %}
+            <div class="disaster-card {{ disaster.risk|lower }}">
+                <div class="disaster-header">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="mdi mdi-alert-circle-outline" 
+                           style="font-size: 1.5rem; 
+                                  {% if disaster.risk == 'High' %}color: #f85149;
+                                  {% elif disaster.risk == 'Medium' %}color: #f0883e;
+                                  {% else %}color: #3fb950;{% endif %}">
+                        </i>
+                        <h5 style="margin: 0; color: #c9d1d9;">{{ disaster.name }}</h5>
+                    </div>
+                    <span class="risk-badge risk-{{ disaster.risk|lower }}">
+                        {{ disaster.risk }} RISK
+                    </span>
+                </div>
+                <div class="disaster-body">
+                    <p style="margin: 0;">{{ disaster.definition }}</p>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="explanation-box text-center">
+            <i class="mdi mdi-check-circle-outline" style="font-size: 3rem; color: #3fb950;"></i>
+            <h5 style="color: #8b949e; margin-top: 15px;">No significant disaster risks identified</h5>
+            <p class="text-muted">The analyzed deforestation does not pose immediate environmental threats.</p>
+        </div>
+    {% endif %}
+
+    <!-- Action Buttons -->
+    <div class="d-flex justify-content-between mt-5">
+        <a href="javascript:history.back()" class="back-btn">
+            <i class="mdi mdi-arrow-left"></i>
+            Back to Reports
+        </a>
+        <a href="#" class="btn btn-outline-light" style="border-color: #30363d;">
+            <i class="mdi mdi-download"></i>
+            Export Report
+        </a>
+    </div>
+</div>
+
+<!-- Include MDI Icons if not already included -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font/css/materialdesignicons.min.css">
+
+{% endblock content %}

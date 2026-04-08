@@ -1,0 +1,107 @@
+{% extends 'navbar/nav.html' %}
+{% load static %}
+
+{% block content %}
+
+<div style="
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    background:black;
+    margin:0;
+">
+
+  <div style="
+        width:100%;
+        max-width:420px;
+        background:#0d0d0d;
+        padding:25px;
+        border-radius:16px;
+        border:2px solid #2e7d32;
+        box-shadow:0 0 15px rgba(46,125,50,0.5);
+  ">
+
+      <h2 style="
+            text-align:center;
+            font-size:28px;
+            font-weight:800;
+            color:#4caf50;
+            margin-bottom:6px;
+            font-family:Georgia,serif;
+      ">
+        Deforestation Detector
+      </h2>
+
+      <p style="text-align:center; font-size:13px; color:#bbb; margin-bottom:18px;">
+        Compare satellite images to detect forest loss
+      </p>
+
+      <form action="{% url 'result' %}" method="POST" enctype="multipart/form-data">
+
+          {% csrf_token %}
+
+          <label style="font-size:14px; font-weight:600; color:#81c784;">Before Image</label>
+          <input type="file" name="before_image" required style="
+                width:100%;
+                background:#111;
+                border:none;
+                padding:10px;
+                border-radius:8px;
+                color:#ccc;
+                margin-top:5px;
+          "><br><br>
+
+          <label style="font-size:14px; font-weight:600; color:#81c784;">After Image</label>
+          <input type="file" name="after_image" required style="
+                width:100%;
+                background:#111;
+                border:none;
+                padding:10px;
+                border-radius:8px;
+                color:#ccc;
+                margin-top:5px;
+          "><br><br>
+
+          <label style="font-size:14px; font-weight:600; color:#81c784;">
+            Location
+            </label>
+
+            <input type="text" name="location" placeholder="Enter location"
+                  required
+                  style="
+                        width:100%;
+                        background:#111;
+                        border:none;
+                        padding:10px;
+                        border-radius:8px;
+                        color:#ccc;
+                        margin-top:5px;
+                  ">
+            <br><br>
+
+
+          <button type="submit" style="
+                width:100%;
+                background:linear-gradient(90deg,#1b5e20,#4caf50);
+                border:2px solid #2e7d32;
+                padding:10px;
+                border-radius:30px;
+                font-weight:700;
+                font-size:15px;
+                color:white;
+                cursor:pointer;
+                transition:0.3s;
+          "
+          onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 0 20px rgba(76,175,80,0.6)';"
+          onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';"
+          >
+            Analyze
+          </button>
+
+      </form>
+
+  </div>
+</div>
+
+{% endblock content %}

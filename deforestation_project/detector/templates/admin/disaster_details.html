@@ -1,0 +1,337 @@
+{% extends 'admin/layout.html' %}
+{% load static %}
+
+{% block content %}
+<div class="main-panel">
+    <div class="content-wrapper">
+        <!-- Header Stats -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="mb-0">Disaster Risk Analysis</h2>
+                        <p class="text-muted">Detailed breakdown of environmental risks from deforestation</p>
+                    </div>
+                    <div class="d-flex">
+                        <div class="mr-4 text-center">
+                            <div class="badge badge-primary p-3">
+                                <h4 class="mb-0">{{ total_reports }}</h4>
+                                <small>Total Reports</small>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <div class="badge badge-danger p-3">
+                                <h4 class="mb-0">{{ total_disasters }}</h4>
+                                <small>Total Risks</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Disaster Type Distribution -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="card-title">Disaster Type Distribution</h4>
+                        <canvas id="disasterChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="card-title">Top Disaster Types</h4>
+                        <div class="list-group">
+                            {% for disaster, count in disaster_types.items %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-0">{{ disaster }}</h6>
+                                    <small class="text-muted">
+                                        {% if count == 1 %}
+                                            1 report affected
+                                        {% else %}
+                                            {{ count }} reports affected
+                                        {% endif %}
+                                    </small>
+                                </div>
+                                <span class="badge {% if count > 10 %}badge-danger{% elif count > 5 %}badge-warning{% else %}badge-info{% endif %} badge-pill">
+                                    {{ count }}
+                                </span>
+                            </div>
+                            {% empty %}
+                            <div class="text-center py-4">
+                                <i class="mdi mdi-alert-circle-outline" style="font-size: 48px; color: #ccc;"></i>
+                                <p class="text-muted mt-2">No disaster risks identified</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Report Table -->
+        <div class="row">
+            <div class="col-12 grid-margin">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="card-title">Deforestation Reports with Disaster Risks</h4>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Report ID</th>
+                                        <th>User</th>
+                                        <th>Loss %</th>
+                                        <th>Area Lost (m²)</th>
+                                        <th>Carbon Loss (kg)</th>
+                                        <th>Disaster Risks</th>
+                                        <th>Date</th>
+                                        <th>Risk Level</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for report in reports %}
+                                    <tr>
+                                        <td>
+                                            <strong>#{{ report.id }}</strong>
+                                        </td>
+                                        <td>
+                                            {% if report.fk_user %}
+                                                <div class="d-flex align-items-center">
+                                                    <img src="{% static 'admin/images/faces/face1.jpg' %}" class="rounded-circle mr-2" width="30" height="30" alt="user">
+                                                    <span>{{ report.fk_user.username }}</span>
+                                                </div>
+                                            {% else %}
+                                                <span class="text-muted">Anonymous</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="progress" style="height: 6px;">
+                                                <div class="progress-bar {% if report.loss_percentage > 50 %}bg-danger{% elif report.loss_percentage > 20 %}bg-warning{% else %}bg-success{% endif %}" 
+                                                     role="progressbar" 
+                                                     style="width: {{ report.loss_percentage }}%">
+                                                </div>
+                                            </div>
+                                            <small>{{ report.loss_percentage|floatformat:1 }}%</small>
+                                        </td>
+                                        <td>
+                                            <span class="font-weight-bold">{{ report.area_lost|floatformat:0 }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="font-weight-bold text-danger">{{ report.carbon_loss|floatformat:0 }}</span>
+                                        </td>
+                                        <td>
+                                            {% if report.disasters %}
+                                                <div class="disaster-tags">
+                                                    {% for disaster in report.disasters %}
+                                                    {% if disaster.name %}
+                                                    <span class="badge 
+                                                        {% if disaster.risk == 'High' %}badge-danger
+                                                        {% elif disaster.risk == 'Medium' %}badge-warning
+                                                        {% else %}badge-success{% endif %} 
+                                                        mb-1">
+                                                        {{ disaster.name }}
+                                                        {% if disaster.risk %}
+                                                        <small>({{ disaster.risk }})</small>
+                                                        {% endif %}
+                                                    </span>
+                                                    {% endif %}
+                                                    {% endfor %}
+                                                </div>
+                                            {% else %}
+                                                <span class="text-muted">No risks</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {{ report.created_at|date:"M d, Y" }}
+                                            <br>
+                                            <small class="text-muted">{{ report.created_at|date:"H:i" }}</small>
+                                        </td>
+                                        <td>
+                                            {% if report.disasters %}
+                                                {% with highest_risk=report.disasters|dictsort:"risk"|last %}
+                                                {% if highest_risk.risk == 'High' %}
+                                                <span class="badge badge-danger">High Risk</span>
+                                                {% elif highest_risk.risk == 'Medium' %}
+                                                <span class="badge badge-warning">Medium Risk</span>
+                                                {% else %}
+                                                <span class="badge badge-success">Low Risk</span>
+                                                {% endif %}
+                                                {% endwith %}
+                                            {% else %}
+                                                <span class="badge badge-secondary">No Risk</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="8" class="text-center py-4">
+                                            <i class="mdi mdi-file-document-outline" style="font-size: 48px; color: #ccc;"></i>
+                                            <p class="text-muted mt-2">No deforestation reports available</p>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Pagination (if needed) -->
+                        {% if reports.paginator.num_pages > 1 %}
+                        <nav class="mt-4">
+                            <ul class="pagination justify-content-center">
+                                {% if reports.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ reports.previous_page_number }}">Previous</a>
+                                </li>
+                                {% endif %}
+                                
+                                {% for num in reports.paginator.page_range %}
+                                <li class="page-item {% if reports.number == num %}active{% endif %}">
+                                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                                {% endfor %}
+                                
+                                {% if reports.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ reports.next_page_number }}">Next</a>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Risk Analysis Summary -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="card-title">Risk Analysis Summary</h4>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-box bg-danger text-white rounded-circle p-3 mr-3">
+                                        <i class="mdi mdi-alert"></i>
+                                    </div>
+                                    <div>
+                                        <h5 class="mb-0">{{ total_disasters }}</h5>
+                                        <p class="text-muted mb-0">Total Disaster Risks</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-box bg-warning text-white rounded-circle p-3 mr-3">
+                                        <i class="mdi mdi-chart-bar"></i>
+                                    </div>
+                                    <div>
+                                        <h5 class="mb-0">{{ disaster_types|length }}</h5>
+                                        <p class="text-muted mb-0">Different Risk Types</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-box bg-info text-white rounded-circle p-3 mr-3">
+                                        <i class="mdi mdi-file-percent"></i>
+                                    </div>
+                                    <div>
+                                        <h5 class="mb-0">
+                                            {% if total_reports > 0 %}
+                                                {{ total_disasters|floatformat:1 }}
+                                            {% else %}
+                                                0
+                                            {% endif %}
+                                        </h5>
+                                        <p class="text-muted mb-0">Avg. Risks per Report</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="d-sm-flex justify-content-center justify-content-sm-between">
+            <span class="text-muted d-block text-center text-sm-left d-sm-inline-block">
+                Disaster Risk Analysis Dashboard
+            </span>
+            <span class="float-none float-sm-right d-block mt-1 mt-sm-0 text-center">
+                Last Updated: {% now "F d, Y H:i" %}
+            </span>
+        </div>
+    </footer>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Disaster Type Chart
+    const disasterCtx = document.getElementById('disasterChart').getContext('2d');
+    const disasterChart = new Chart(disasterCtx, {
+        type: 'pie',
+        data: {
+            labels: {{ disaster_types_json|safe }},
+            datasets: [{
+                data: {{ disaster_counts_json|safe }},
+                backgroundColor: [
+                    '#f44336', '#ff9800', '#4caf50', '#2196f3', 
+                    '#9c27b0', '#ff5722', '#00bcd4', '#8bc34a',
+                    '#673ab7', '#ffc107', '#009688', '#795548'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'right',
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.label || '';
+                            if (label) {
+                                label += ': ';
+                            }
+                            label += context.parsed + ' reports';
+                            return label;
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+<style>
+    .disaster-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+    .icon-box {
+        width: 60px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .progress {
+        width: 80px;
+        margin-bottom: 5px;
+    }
+</style>
+{% endblock %}

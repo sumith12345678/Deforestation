@@ -1,0 +1,447 @@
+{% extends 'navbar/nav.html' %}
+{% load static %}
+{% block content %}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font/css/materialdesignicons.min.css">
+
+<style>
+  .action-cell {
+    display:flex;
+    gap:12px;
+    align-items:center;
+  }
+  .thumb-flex {
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .view-btn {
+    background:none;
+    border:none;
+    cursor:pointer;
+    color:#4caf50;
+    font-size:22px;
+    padding:5px;
+  }
+  .view-btn:hover {
+    color:#81c784;
+    transform:scale(1.15);
+    transition:0.2s;
+  }
+  .modal-box {
+    position:fixed;
+    top:0; left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.7);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:999;
+  }
+  .modal-content-box {
+    background:#111;
+    padding:28px;
+    border-radius:14px;
+    width:90%;
+    max-width:520px;
+    border:2px solid #2e7d32;
+    box-shadow:0 0 30px rgba(46,125,50,0.6);
+    animation:fadeIn 0.3s ease-in-out;
+  }
+  @keyframes fadeIn {
+    from{opacity:0; transform:translateY(10px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  .close-modal {
+    float:right;
+    font-size:26px;
+    cursor:pointer;
+    color:#4caf50;
+  }
+  .close-modal:hover { color:#fff; }
+  .user-cell {
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .disaster-list {
+    background:#222;
+    padding:10px;
+    border-radius:8px;
+    margin-top:5px;
+    max-height:150px;
+    overflow-y:auto;
+  }
+  .disaster-item {
+    padding:8px 10px;
+    margin-bottom:8px;
+    background:#333;
+    border-radius:6px;
+    border-left:3px solid #ff5722;
+  }
+  .disaster-item:last-child {
+    margin-bottom:0;
+  }
+  .risk-badge {
+    padding:2px 8px;
+    background:#222;
+    border-radius:4px;
+    font-size:12px;
+    font-weight:bold;
+  }
+  .risk-high {
+    color:#ff5722;
+  }
+  .risk-medium {
+    color:#ff9800;
+  }
+  .risk-low {
+    color:#4caf50;
+  }
+</style>
+
+<div style="padding:35px 18px; background:black; min-height:100vh; color:white; text-align:center;">
+  <h2 style="color:#4caf50; font-family:Georgia,serif; margin-bottom:28px;">
+    <i class="mdi mdi-tree text-success"></i> Deforestation Reports
+  </h2>
+
+  <div style="display:flex; justify-content:center;">
+    <table id="reportTable" style="
+        width:100%;
+        max-width:1280px;
+        border-collapse:collapse;
+        background:#0d0d0d;
+        border-radius:14px;
+        overflow:hidden;
+        border:2px solid #2e7d32;
+        font-size:14px;
+        text-align:left;
+        box-shadow:0 0 28px rgba(46,125,50,0.5);
+    ">
+      <thead>
+        <tr style="background:#111;">
+          <th style="padding:15px;"><i class="mdi mdi-identifier"></i> ID</th>
+          <th style="padding:15px;"><i class="mdi mdi-account"></i> User</th>
+          <th style="padding:15px;min-width:180px;"><i class="mdi mdi-image"></i> Images</th>
+          <th style="padding:15px;margin-left: 70px;"><i class="mdi mdi-map-marker"></i> Location</th>
+          <th style="padding:15px;"><i class="mdi mdi-chart-bar"></i> Lost Pixels</th>
+          <th style="padding:15px;"><i class="mdi mdi-grid-large"></i> Total Pixels</th>
+          <th style="padding:15px;"><i class="mdi mdi-percent"></i> Loss %</th>
+          <th style="padding:15px;"><i class="mdi mdi-map-marker"></i> Area Lost (m²)</th>
+          <th style="padding:15px;"><i class="mdi mdi-cloud"></i> Carbon Loss (kg CO₂)</th>
+          <!-- <th style="padding:15px;"><i class="mdi mdi-alert-circle"></i> Risks</th> -->
+          <th style="padding:15px;"><i class="mdi mdi-clock"></i> Created</th>
+          <th style="padding:15px;"><i class="mdi mdi-eye"></i> View</th>
+          <th style="padding:15px;"><i class="mdi mdi-eye"></i> Details</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for r in reports %}
+        <tr style="border-bottom:1px solid #222;">
+          <td style="padding:15px;">{{ r.id }}</td>
+          
+          <!-- USERNAME COLUMN -->
+          <td style="padding:15px;">
+            <div class="user-cell">
+              <i class="mdi mdi-account-circle" style="color:#4caf50; font-size:20px;"></i>
+              <span>{% if r.fk_user %}{{ r.fk_user.username }}{% else %}Anonymous{% endif %}</span>
+            </div>
+          </td>
+
+          <!-- BEFORE & AFTER IN ONE LINE -->
+          <td style="padding:15px;min-width:180px;">
+            <div class="thumb-flex">
+              {% if r.before_image %}
+                <img src="{{ r.before_image.url }}" style="width:65px; height:65px; border-radius:6px; object-fit:cover;">
+              {% endif %}
+              {% if r.after_image %}
+                <img src="{{ r.after_image.url }}" style="width:65px; height:65px; border-radius:6px; object-fit:cover;">
+              {% endif %}
+              {% if not r.before_image and not r.after_image %}
+                <i class="mdi mdi-image-off text-danger"></i>
+              {% endif %}
+            </div>
+          </td>
+          <td style="padding:15px; white-space:nowrap;">
+  <span style="
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:4px 12px;
+      background:#1b5e20;
+      color:#c8e6c9;
+      border-radius:20px;
+      font-size:13px;
+      font-weight:600;
+      white-space:nowrap;
+      max-width:none;
+  ">
+    📍 {{ r.location }}
+  </span>
+</td>
+
+          <td style="padding:15px;">{{ r.lost_pixels }}</td>
+          <td style="padding:15px;">{{ r.total_pixels }}</td>
+          <td style="padding:15px; color:#ffeb3b; font-weight:bold;">{{ r.loss_percentage }}%</td>
+          <td style="padding:15px;">{{ r.area_lost }}</td>
+          <td style="padding:15px;">{{ r.carbon_loss }}</td>
+     
+          <!-- <td style="padding:15px;">
+    {% for disaster in r.disasters %}
+        <div style="margin-bottom: 10px; padding: 8px; background-color: #000000; border-radius: 5px;">
+            <strong>{{ disaster.name }}</strong><br>
+            Risk: <span style="color: {% if disaster.risk == 'High' %}red{% elif disaster.risk == 'Medium' %}orange{% else %}green{% endif %}; font-weight: bold;">
+                {{ disaster.risk }}
+            </span><br>
+            {{ disaster.definition }}
+        </div>
+    {% empty %}
+        No disaster risks identified.
+    {% endfor %}
+</td> -->
+          <td style="padding:15px;">{{ r.created_at }}</td>
+
+          
+
+          <!-- EYE BUTTON - FIXED VERSION -->
+          <td style="padding:15px;">
+            <div class="action-cell">
+              <button class="view-btn" 
+                onclick="openReportModal(this)"
+                data-username="{% if r.fk_user %}{{ r.fk_user.username }}{% else %}Anonymous{% endif %}"
+                data-explanation="{{ r.explanation|escapejs }}"
+                data-disasters='{{ r.disasters|default:"[]"|safe }}'>
+                <i class="mdi mdi-eye-circle"></i>
+              </button>
+            </div>
+          </td>
+
+          <td style="padding:15px;">
+    <a href="{% url 'deforestation_details' report_id=r.id %}" class="btn btn-primary btn-sm">
+        View Details
+    </a>
+</td>
+
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- JS PAGINATION -->
+  <div id="paginationControls" style="margin-top:25px; display:flex; justify-content:center; gap:12px;"></div>
+</div>
+
+<!-- MODAL POPUP -->
+<div id="reportModal" class="modal-box">
+  <div class="modal-content-box">
+    <span class="close-modal" onclick="closeReportModal()"><i class="mdi mdi-close-circle"></i></span>
+    <h3 style="color:#4caf50; margin-bottom:15px; text-align:center;">
+      <i class="mdi mdi-tree"></i> Report Details
+    </h3>
+
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+  // PAGINATION SCRIPT (CLIENT SIDE)
+  const rows = document.querySelectorAll("#reportTable tbody tr");
+  const rowsPerPage = 5;
+  let currentPage = 1;
+  const totalPages = Math.ceil(rows.length / rowsPerPage);
+  const paginationDiv = document.getElementById("paginationControls");
+
+  function displayRows() {
+    const start = (currentPage - 1) * rowsPerPage;
+    const end = start + rowsPerPage;
+    rows.forEach((row, index) => {
+      row.style.display = index >= start && index < end ? "table-row" : "none";
+    });
+  }
+
+  function setupPagination() {
+    paginationDiv.innerHTML = "";
+    for (let i = 1; i <= totalPages; i++) {
+      const btn = document.createElement("button");
+      btn.innerHTML = `<i class="mdi mdi-numeric-${i}-circle"></i>`;
+      btn.style.padding="6px 14px";
+      btn.style.border="1px solid #4caf50";
+      btn.style.borderRadius="50%";
+      btn.style.background="#111";
+      btn.style.color="#4caf50";
+      btn.style.cursor="pointer";
+      btn.style.fontSize="20px";
+
+      btn.addEventListener("click", () => {
+        currentPage = i;
+        displayRows();
+        highlightActiveButton();
+      });
+
+      paginationDiv.appendChild(btn);
+    }
+  }
+
+  function highlightActiveButton() {
+    [...paginationDiv.children].forEach((btn, index) => {
+      if ((index + 1) === currentPage) {
+        btn.style.background="#4caf50";
+        btn.style.color="black";
+      } else {
+        btn.style.background="#111";
+        btn.style.color="#4caf50";
+      }
+    });
+  }
+
+  // MODAL FUNCTIONS - WITH DISASTERS
+  function openReportModal(button) {
+    // Get the row that contains this button
+    const row = button.closest('tr');
+    const cells = row.querySelectorAll('td');
+    
+    // Get data from attributes
+    const username = button.getAttribute('data-username');
+    const explanation = button.getAttribute('data-explanation');
+    const disastersJson = button.getAttribute('data-disasters');
+    
+    // Parse disasters
+    let disasters = [];
+    try {
+      disasters = JSON.parse(disastersJson);
+    } catch (e) {
+      console.error('Error parsing disasters:', e);
+      disasters = [];
+    }
+    
+    // Extract data from the table cells
+    const reportData = {
+      id: cells[0].textContent.trim(),
+      username: username,
+      lost_pixels: cells[3].textContent.trim(),
+      total_pixels: cells[4].textContent.trim(),
+      loss_percentage: cells[5].textContent.trim().replace('%', ''),
+      area_lost: cells[6].textContent.trim(),
+      carbon_loss: cells[7].textContent.trim(),
+      risks_count: cells[8].textContent.trim(),
+      created_at: cells[9].textContent.trim(),
+      explanation: explanation,
+      disasters: disasters
+    };
+    
+    // Get the modal elements
+    const modal = document.getElementById("reportModal");
+    const body = document.getElementById("modalBody");
+    
+    // Format disasters list for dictionary format
+    let disastersHTML = '';
+    if (Array.isArray(disasters) && disasters.length > 0) {
+      disastersHTML = disasters.map(disaster => {
+        // Check if disaster is an object with name property
+        if (typeof disaster === 'object' && disaster !== null) {
+          const name = disaster.name || 'Unknown Disaster';
+          const risk = disaster.risk || 'Unknown';
+          const definition = disaster.definition || 'No definition provided';
+          
+          // Set CSS class based on risk level
+          let riskClass = 'risk-high';
+          if (risk.toLowerCase() === 'medium') riskClass = 'risk-medium';
+          if (risk.toLowerCase() === 'low') riskClass = 'risk-low';
+          
+          return `
+            <div class="disaster-item">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="color:#ff5722;">${name}</strong>
+                <span class="risk-badge ${riskClass}">${risk}</span>
+              </div>
+              <div style="margin-top:5px; color:#ccc; font-size:13px;">${definition}</div>
+            </div>
+          `;
+        } else {
+          // Fallback for string disasters
+          return `<div class="disaster-item">${disaster}</div>`;
+        }
+      }).join('');
+    } else {
+      disastersHTML = '<div style="color:#888; padding:10px; text-align:center;">No disaster risks identified</div>';
+    }
+    
+    // Build the modal content
+    body.innerHTML = `
+      <div style="display:grid; gap:12px; font-size:15px; line-height:1.5;">
+        <div><i class="mdi mdi-identifier"></i> <b>Report ID:</b> ${reportData.id}</div>
+        <div><i class="mdi mdi-account-circle" style="color:#4caf50;"></i> <b>Reported By:</b> ${reportData.username}</div>
+        <div><i class="mdi mdi-chart-bar text-warning"></i> <b>Lost Pixels:</b> ${reportData.lost_pixels}</div>
+        <div><i class="mdi mdi-grid-large"></i> <b>Total Pixels:</b> ${reportData.total_pixels}</div>
+        <div><i class="mdi mdi-percent"></i> <b>Loss Percentage:</b> ${reportData.loss_percentage}%</div>
+        <div><i class="mdi mdi-map-marker"></i> <b>Area Lost:</b> ${reportData.area_lost} m²</div>
+        <div><i class="mdi mdi-cloud"></i> <b>Carbon Loss:</b> ${reportData.carbon_loss} kg CO₂</div>
+        <div>
+          <i class="mdi mdi-alert-circle"></i> <b>Disaster Risks (${reportData.disasters.length}):</b>
+          <div class="disaster-list">
+            ${disastersHTML}
+          </div>
+        </div>
+        <div><i class="mdi mdi-text"></i> <b>Explanation:</b><br>
+          <div style="background:#222; padding:10px; border-radius:8px; margin-top:5px;">
+            ${reportData.explanation || 'No explanation provided'}
+          </div>
+        </div>
+        <div><i class="mdi mdi-clock"></i> <b>Created:</b> ${reportData.created_at}</div>
+        
+        <!-- Display images if available -->
+        <div><i class="mdi mdi-image"></i> <b>Images:</b></div>
+        <div style="display:flex; gap:10px; justify-content:center;">
+          ${cells[2].querySelector('img:nth-child(1)') ? 
+            `<img src="${cells[2].querySelector('img:nth-child(1)').src}" style="width:120px; height:120px; border-radius:8px; object-fit:cover; border:1px solid #4caf50;">` : 
+            '<div style="color:#888;"><i class="mdi mdi-image-off"></i> No before image</div>'}
+          
+          ${cells[2].querySelector('img:nth-child(2)') ? 
+            `<img src="${cells[2].querySelector('img:nth-child(2)').src}" style="width:120px; height:120px; border-radius:8px; object-fit:cover; border:1px solid #ff5722;">` : 
+            '<div style="color:#888;"><i class="mdi mdi-image-off"></i> No after image</div>'}
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-top:5px;">
+          <span style="color:#4caf50;"><i class="mdi mdi-check-circle"></i> Before</span>
+          <span style="color:#ff5722;"><i class="mdi mdi-alert-circle"></i> After</span>
+        </div>
+      </div>
+    `;
+    
+    // Show the modal
+    modal.style.display = "flex";
+  }
+
+  function closeReportModal() {
+    document.getElementById("reportModal").style.display = "none";
+  }
+
+  // Initialize everything when page loads
+  document.addEventListener('DOMContentLoaded', function() {
+    // Close modal when clicking outside
+    const modal = document.getElementById("reportModal");
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) {
+        closeReportModal();
+      }
+    });
+    
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeReportModal();
+      }
+    });
+    
+    // Initialize table pagination
+    if (rows.length > 0) {
+      displayRows();
+      setupPagination();
+      highlightActiveButton();
+    }
+  });
+</script>
+
+{% endblock content %}

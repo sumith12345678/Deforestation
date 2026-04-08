@@ -1,0 +1,186 @@
+{% extends 'navbar/nav.html' %}
+{% load static %}
+
+{% block content %}
+
+<div style="
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:40px 20px;
+    background:black;
+    min-height:100vh;
+    color:white;
+    font-family:'Inter', Arial, sans-serif;
+">
+
+  <div style="width:100%; max-width:760px;">
+
+      <!-- HEADER -->
+      <div style="text-align:center; margin-bottom:30px;">
+          <h2 style="
+              font-size:38px;
+              font-weight:900;
+              color:#4caf50;
+              font-family:Georgia, serif;
+              text-shadow:0 0 12px rgba(76,175,80,0.7);
+              margin-bottom:8px;
+          ">
+            🌿 Forest Loss Analysis Report
+          </h2>
+          <p style="font-size:15px; color:#aaa; max-width:600px; margin:auto;">
+            AI-powered comparison of satellite images to estimate deforestation impact
+          </p>
+      </div>
+
+      <!-- STATS CARD -->
+      <div style="
+          background:#0d0d0d;
+          border:2px solid #2e7d32;
+          border-radius:20px;
+          padding:28px;
+          margin-bottom:30px;
+          box-shadow:0 0 22px rgba(46,125,50,0.5);
+          transition:0.3s;
+      "
+      onmouseover="this.style.transform='scale(1.01)'; this.style.boxShadow='0 0 40px rgba(76,175,80,0.6)';"
+      onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 0 22px rgba(46,125,50,0.5)';"
+      >
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:22px; text-align:center;">
+                <!-- LOCATION -->
+                <div style="
+                    text-align:center;
+                    margin: 18px 0 26px;
+                ">
+                    <span style="
+                        display:inline-block;
+                        background:linear-gradient(135deg,#1b5e20,#4caf50);
+                        padding:8px 18px;
+                        border-radius:30px;
+                        font-size:14px;
+                        font-weight:700;
+                        color:white;
+                        box-shadow:0 0 15px rgba(76,175,80,0.6);
+                    ">
+                        📍 Location: {{ location }}
+                    </span>
+                </div>
+
+              <!-- LOST PIXELS -->
+              <div>
+                  <i class="mdi mdi-image-off" style="font-size:36px; color:#81c784;"></i>
+                  <p style="font-size:12px; color:#aaa; margin:8px 0 3px;">Lost Pixels</p>
+                  <p style="font-size:22px; font-weight:800; color:#4caf50;">{{ lost_pixels }}</p>
+              </div>
+
+              <!-- TOTAL PIXELS -->
+              <div>
+                  <i class="mdi mdi-image" style="font-size:36px; color:#81c784;"></i>
+                  <p style="font-size:12px; color:#aaa; margin:8px 0 3px;">Total Pixels</p>
+                  <p style="font-size:22px; font-weight:800; color:#4caf50;">{{ total_pixels }}</p>
+              </div>
+
+              <!-- LOSS % -->
+              <div>
+                  <i class="mdi mdi-chart-donut" style="font-size:36px; color:#81c784;"></i>
+                  <p style="font-size:12px; color:#aaa; margin:8px 0 3px;">Forest Loss</p>
+                  <p style="font-size:26px; font-weight:900; color:#ffeb3b;">{{ loss_percentage }}%</p>
+              </div>
+
+              <!-- AREA LOST -->
+              <div>
+                  <i class="mdi mdi-vector-square" style="font-size:36px; color:#81c784;"></i>
+                  <p style="font-size:12px; color:#aaa; margin:8px 0 3px;">Area Lost (m²)</p>
+                  <p style="font-size:22px; font-weight:800; color:#4caf50;">{{ area_lost }}</p>
+              </div>
+
+              <!-- CARBON LOSS -->
+              <div>
+                  <i class="mdi mdi-molecule-co2" style="font-size:36px; color:#81c784;"></i>
+                  <p style="font-size:12px; color:#aaa; margin:8px 0 3px;">Carbon Loss (kg CO₂)</p>
+                  <p style="font-size:22px; font-weight:800; color:#4caf50;">{{ carbon_loss }}</p>
+              </div>
+
+          </div>
+      </div>
+
+      <!-- AI EXPLANATION -->
+      <div style="
+            background:#111;
+            border-left:5px solid #4caf50;
+            border-radius:12px;
+            padding:18px 22px;
+            margin-bottom:30px;
+      ">
+          <h3 style="font-size:20px; font-weight:700; color:#81c784; margin-bottom:10px;">
+            🧠 AI Interpretation
+          </h3>
+          <p style="white-space: pre-wrap; font-size:15px; line-height:1.7; color:#ddd;">
+            {{ explanation }}
+          </p>
+      </div>
+
+      <!-- DISASTER RISKS -->
+      <div>
+        <h3 style="
+            text-align:center;
+            font-size:24px;
+            font-weight:800;
+            color:#4caf50;
+            margin-bottom:18px;
+            font-family:Georgia, serif;
+        ">
+          ⚠️ Possible Environmental Risks
+        </h3>
+
+        {% if disasters %}
+            <div style="display:flex; flex-direction:column; gap:20px;">
+
+                {% for d in disasters %}
+                    <div style="
+                        background:#0d0d0d;
+                        border:1.8px solid #2e7d32;
+                        border-radius:14px;
+                        padding:20px;
+                        box-shadow:0 0 14px rgba(46,125,50,0.4);
+                        transition:0.3s;
+                    "
+                    onmouseover="this.style.transform='translateX(6px)'; this.style.boxShadow='0 0 30px rgba(76,175,80,0.6)';"
+                    onmouseout="this.style.transform='translateX(0)'; this.style.boxShadow='0 0 14px rgba(46,125,50,0.4)';"
+                    >
+
+                        <h4 style="margin:0; font-size:18px; color:#ffeb3b; font-weight:700;">
+                          {{ d.name }}
+                        </h4>
+                        <p style="font-size:13px; color:#81c784; font-weight:600; margin:6px 0 10px;">
+                          Risk Level: {{ d.risk }}
+                        </p>
+                        <p style="font-size:14px; line-height:1.6; color:#ccc; margin:0;">
+                          {{ d.definition }}
+                        </p>
+
+                    </div>
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+            <div style="
+                  background:#111;
+                  border:1.5px dashed #2e7d32;
+                  border-radius:12px;
+                  padding:20px;
+                  text-align:center;
+                  color:#bbb;
+                  font-size:15px;
+            ">
+              🌱 No major environmental risks detected in this analysis.
+            </div>
+        {% endif %}
+      </div>
+
+  </div>
+</div>
+
+{% endblock content %}

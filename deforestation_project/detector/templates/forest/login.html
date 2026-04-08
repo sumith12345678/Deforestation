@@ -1,0 +1,195 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Deforestation Awareness - Login</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            background: url("{% static 'user/images/hj.jpg' %}") no-repeat center center/cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Dark overlay */
+        body::before {
+            content: "";
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 60, 20, 0.75);
+            z-index: 0;
+        }
+
+        /* LOGIN CARD */
+        .login-container {
+            position: relative;
+            z-index: 1;
+            width: 360px;
+            height: 480px; /* fixed height */
+            padding: 25px;
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            color: #fff;
+            overflow: hidden;
+        }
+
+        /* LOGO */
+        .logo {
+            display: block;
+            margin: 0 auto;
+            max-width: 140px; /* controlled size */
+            height: auto;
+        }
+
+        h2 {
+            text-align: center;
+            margin: 10px 0 20px;
+            font-size: 20px;
+        }
+
+        /* INPUT */
+        .input-box {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-box input {
+            width: 100%;
+            padding: 12px 40px 12px 10px;
+            border: none;
+            border-bottom: 2px solid #aaa;
+            background: transparent;
+            color: #fff;
+            outline: none;
+        }
+
+        .input-box label {
+            position: absolute;
+            top: 50%;
+            left: 10px;
+            transform: translateY(-50%);
+            font-size: 14px;
+            color: #ccc;
+            transition: 0.3s;
+            pointer-events: none;
+        }
+
+        .input-box input:focus + label,
+        .input-box input:valid + label {
+            top: -8px;
+            font-size: 12px;
+            color: #00ff88;
+        }
+
+        .input-box i {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #ccc;
+            cursor: pointer;
+        }
+
+        /* BUTTON */
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(45deg, #00ff88, #00cc66);
+            border: none;
+            border-radius: 25px;
+            color: #000;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background: linear-gradient(45deg, #00cc66, #00994d);
+        }
+
+        /* LINKS */
+        .links {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .links a {
+            color: #ccc;
+            font-size: 13px;
+            text-decoration: none;
+            display: block;
+            margin-top: 5px;
+        }
+
+        .links a:hover {
+            color: #00ff88;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-container">
+    
+    <img src="{% static 'user/images/logo.png' %}" class="logo">
+
+    <h2>Deforestation Login</h2>
+
+    <form method="POST" action="{% url 'user_login' %}">
+        {% csrf_token %}
+
+        <div class="input-box">
+            <input type="text" name="username" required>
+            <label>Username</label>
+            <i class="fas fa-user"></i>
+        </div>
+
+        <div class="input-box">
+            <input type="password" id="password" name="password" required>
+            <label>Password</label>
+            <i class="fas fa-eye" id="togglePassword"></i>
+        </div>
+
+        <input type="submit" value="Login" class="btn">
+
+        <div class="links">
+            <a href="#">Forgot Password?</a>
+            <a href="{% url 'user_register' %}">Create Account</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    const togglePassword = document.getElementById("togglePassword");
+    const password = document.getElementById("password");
+
+    togglePassword.addEventListener("click", function () {
+        const type = password.type === "password" ? "text" : "password";
+        password.type = type;
+        this.classList.toggle("fa-eye-slash");
+    });
+</script>
+
+</body>
+</html>

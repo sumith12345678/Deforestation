@@ -1,0 +1,203 @@
+{% extends 'admin/layout.html' %}
+{% load static %}
+
+{% block content %}
+<div class="row">
+  <div class="col-12 grid-margin">
+    <div class="card">
+      <div class="card-body">
+        <h4 class="card-title">All Registered Users</h4>
+
+        <!-- 🔍 Live Search Input -->
+        <input type="text" id="search-input" class="form-control mb-3" placeholder="Search by username or email..." autocomplete="off">
+
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th> SL NO </th>
+                <th> User Unique ID </th>
+                <th> Client Name </th>
+                <th> Email Address </th>
+                <th> Joined Date </th>
+                <th> Role </th>
+                <th> Manage User </th>
+                <th> -------- </th>
+                <th> -------- </th>
+                <th> -------- </th>
+              </tr>
+            </thead>
+           <tbody id="user-table-body">
+  {% for user in users %}
+  <tr id="user-row-{{ user.id }}">
+    <td>{{ forloop.counter0|add:users.start_index }}</td>
+    <td>{{ user.id }}</td>
+    <td>
+      <img src="{% static 'admin/images/faces/face1.jpg' %}" alt="image" />
+      <span class="pl-2">{{ user.username }}</span>
+    </td>
+    <td>{{ user.email }}</td>
+    <td>{{ user.date_joined|date:"d M Y" }}</td>
+    <td>
+      {% if user.is_staff %}
+        <div class="badge badge-outline-primary">Admin</div>
+      {% else %}
+        <div class="badge badge-outline-success">Normal User</div>
+      {% endif %}
+    </td>
+    <td>
+      {% if not user.is_staff %}
+        <!-- 🗑 Delete Icon -->
+        <button class="btn btn-sm btn-danger delete-user-btn" data-user-id="{{ user.id }}" title="Delete User">
+          <i class="mdi mdi-delete"></i>
+        </button>
+      {% endif %}
+    </td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="7">No users found.</td></tr>
+  {% endfor %}
+</tbody>
+
+          </table>
+        </div>
+
+        <!-- 🔁 Pagination -->
+        <div id="pagination-wrapper" class="d-flex justify-content-center mt-3">
+          {% if users.paginator.num_pages > 1 %}
+            <ul class="pagination">
+              {% if users.has_previous %}
+                <li class="page-item"><a class="page-link" href="?q={{ query }}&page=1">&laquo;</a></li>
+                <li class="page-item"><a class="page-link" href="?q={{ query }}&page={{ users.previous_page_number }}">&lsaquo;</a></li>
+              {% else %}
+                <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+                <li class="page-item disabled"><span class="page-link">&lsaquo;</span></li>
+              {% endif %}
+
+              <li class="page-item active"><span class="page-link">{{ users.number }}</span></li>
+
+              {% if users.has_next %}
+                <li class="page-item"><a class="page-link" href="?q={{ query }}&page={{ users.next_page_number }}">&rsaquo;</a></li>
+                <li class="page-item"><a class="page-link" href="?q={{ query }}&page={{ users.paginator.num_pages }}">&raquo;</a></li>
+              {% else %}
+                <li class="page-item disabled"><span class="page-link">&rsaquo;</span></li>
+                <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+              {% endif %}
+            </ul>
+          {% endif %}
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ JavaScript for Live Search and Pagination -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const input = document.getElementById('search-input');
+  const tableBody = document.getElementById('user-table-body');
+  const paginationWrapper = document.getElementById('pagination-wrapper');
+
+  const csrftoken = getCookie('csrftoken');
+
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+
+  function fetchUsers(query = '', page = 1) {
+    fetch(?q=${encodeURIComponent(query)}&page=${page}, {
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    })
+    .then(response => response.json())
+    .then(data => {
+      tableBody.innerHTML = data.html;
+      paginationWrapper.innerHTML = data.pagination;
+
+      injectDeleteButtons(); // add delete buttons to rows
+      bindDeleteButtons();   // attach click event
+      bindPaginationLinks(); // rebind pagination
+    });
+  }
+
+  function injectDeleteButtons() {
+    document.querySelectorAll('#user-table-body tr').forEach(row => {
+      const isAdmin = row.querySelector('.badge-outline-primary');
+      const userId = row.children[0]?.innerText;
+
+      if (!isAdmin && userId) {
+        const actionCell = document.createElement('td');
+        actionCell.innerHTML = `
+          <button class="btn btn-sm btn-danger delete-user-btn" data-user-id="${userId}">
+            Delete
+          </button>`;
+        row.appendChild(actionCell);
+      } else {
+        // Even admins need a <td> for alignment
+        const td = document.createElement('td');
+        td.innerHTML = "-";
+        row.appendChild(td);
+      }
+    });
+  }
+
+  function bindDeleteButtons() {
+    document.querySelectorAll('.delete-user-btn').forEach(btn => {
+      btn.addEventListener('click', function () {
+        const userId = this.dataset.userId;
+        if (confirm("Are you sure you want to delete this user?")) {
+          fetch(/delete-user/${userId}/, {
+            method: 'POST',
+            headers: {
+              'X-CSRFToken': csrftoken,
+              'X-Requested-With': 'XMLHttpRequest'
+            }
+          })
+          .then(response => response.json())
+          .then(data => {
+            if (data.success) {
+              const row = document.getElementById(user-row-${userId});
+              if (row) row.remove();
+              else location.reload();  // fallback
+            } else {
+              alert(data.error || 'Could not delete user');
+            }
+          });
+        }
+      });
+    });
+  }
+
+  function bindPaginationLinks() {
+    const links = paginationWrapper.querySelectorAll('a.page-link');
+    links.forEach(link => {
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        const url = new URL(link.href, window.location.origin);
+        const page = url.searchParams.get("page");
+        fetchUsers(input.value, page);
+      });
+    });
+  }
+
+  // Initial binding
+  fetchUsers();
+  input.addEventListener('keyup', () => fetchUsers(input.value));
+});
+</script>
+
+
+{% endblock %}

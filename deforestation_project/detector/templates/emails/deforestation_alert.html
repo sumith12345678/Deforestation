@@ -1,0 +1,133 @@
+<!-- detector/templates/emails/deforestation_alert.html -->
+<!DOCTYPE html>
+<html>
+<body style="font-family: 'Segoe UI', Arial, sans-serif; line-height: 1.6; background:#f4f6f8; padding:20px;">
+
+    <div style="max-width: 640px; margin: 0 auto; padding: 25px; background:#ffffff;
+                border-radius: 16px; box-shadow: 0 8px 25px rgba(0,0,0,0.08);">
+
+        <!-- HEADER -->
+        <div style="background: linear-gradient(135deg, #1b5e20, #4caf50);
+                    color: white; padding: 25px; border-radius: 12px; text-align: center;">
+            <h1 style="margin: 0; font-size:28px;">🌳 Deforestation Alert</h1>
+            <p style="margin: 8px 0 0; font-size:14px; opacity:0.9;">
+                New forest loss detected in monitoring system
+            </p>
+        </div>
+
+        <!-- BODY -->
+        <div style="margin: 25px 0;">
+
+            <h2 style="color: #333; margin-bottom:5px;">
+                Report #{{ report.id }} Summary
+            </h2>
+
+            <!-- LOCATION (NEW) -->
+            <p style="margin: 0 0 15px; font-size:14px; color:#555;">
+                📍 <strong>Location:</strong>
+                <span style="color:#2e7d32;">{{ report.location }}</span>
+            </p>
+
+            <!-- STATS GRID -->
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr);
+                        gap: 16px; margin: 20px 0;">
+
+                <div style="background: #fdf5f5; padding: 16px; border-radius: 10px;
+                            border-left: 5px solid #f44336;">
+                    <h3 style="margin: 0 0 8px; color: #f44336; font-size:22px;">
+                        {{ report.loss_percentage|floatformat:1 }}%
+                    </h3>
+                    <p style="margin: 0; font-size: 13px; color: #666;">Forest Loss</p>
+                </div>
+
+                <div style="background: #fff8e1; padding: 16px; border-radius: 10px;
+                            border-left: 5px solid #ff9800;">
+                    <h3 style="margin: 0 0 8px; color: #ff9800; font-size:22px;">
+                        {{ report.area_lost|floatformat:0 }} m²
+                    </h3>
+                    <p style="margin: 0; font-size: 13px; color: #666;">Area Lost</p>
+                </div>
+
+                <div style="background: #efebe9; padding: 16px; border-radius: 10px;
+                            border-left: 5px solid #795548;">
+                    <h3 style="margin: 0 0 8px; color: #795548; font-size:22px;">
+                        {{ report.carbon_loss|floatformat:0 }} kg
+                    </h3>
+                    <p style="margin: 0; font-size: 13px; color: #666;">CO₂ Emissions</p>
+                </div>
+
+                <div style="background: #f3e5f5; padding: 16px; border-radius: 10px;
+                            border-left: 5px solid #9c27b0;">
+                    <h3 style="margin: 0 0 8px; color: #9c27b0; font-size:22px;">
+                        {{ report.disasters|length }}
+                    </h3>
+                    <p style="margin: 0; font-size: 13px; color: #666;">Risks Identified</p>
+                </div>
+            </div>
+
+            <!-- DISASTERS -->
+            {% if report.disasters %}
+            <div style="background: #fff3e0; padding: 18px;
+                        border-radius: 12px; margin: 25px 0;">
+                <h3 style="margin: 0 0 15px; color: #ff9800;">
+                    ⚠️ Environmental Risks
+                </h3>
+
+                {% for disaster in report.disasters %}
+                <div style="margin-bottom: 12px;">
+                    <strong>{{ disaster.name }}</strong>
+                    <span style="font-weight:600;
+                          color:{% if disaster.risk == 'High' %}#f44336
+                                {% elif disaster.risk == 'Medium' %}#ff9800
+                                {% else %}#4caf50{% endif %};">
+                        ({{ disaster.risk }} Risk)
+                    </span>
+                    <p style="margin: 6px 0 0; font-size: 14px; color:#555;">
+                        {{ disaster.definition }}
+                    </p>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- AI ANALYSIS -->
+            <div style="background: #e8f5e9; padding: 18px;
+                        border-radius: 12px; margin: 25px 0;">
+                <h3 style="margin: 0 0 10px; color: #2e7d32;">
+                    🧠 AI Analysis
+                </h3>
+                <p style="margin: 0; color:#333;">
+                    {{ report.explanation }}
+                </p>
+            </div>
+
+            <!-- CTA -->
+            <div style="text-align: center; margin: 35px 0;">
+                <a href="http://127.0.0.1:8000/deforestation/{{ report.id }}/"
+                   style="display: inline-block;
+                          background: linear-gradient(135deg,#2e7d32,#66bb6a);
+                          color: white;
+                          padding: 14px 36px;
+                          text-decoration: none;
+                          border-radius: 30px;
+                          font-weight: bold;
+                          font-size:15px;">
+                    🔍 View Full Report
+                </a>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div style="border-top: 1px solid #eee; padding-top: 20px;
+                    color: #777; font-size: 12px; text-align:center;">
+            <p style="margin:4px 0;">
+                Automated notification from Carbon & Canopy Deforestation Monitoring System
+            </p>
+            <p style="margin:4px 0;">
+                Login to your account to manage notification preferences
+            </p>
+        </div>
+
+    </div>
+</body>
+</html>
